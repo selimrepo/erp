@@ -6,7 +6,7 @@ import com.erplancers.erp.tax.domain.TaxTreatment;
 import jakarta.persistence.PreUpdate;
 
 public class OrderLineLifecycleListener {
-    @PrePersist @PreUpdate
+    @PrePersist
     public void validate(OrderLine line) {
         if (line.getOrder() == null || line.getProduct() == null
                 || line.getOrder().getOrderStatus() != OrderStatus.PROCESSING)
