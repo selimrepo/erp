@@ -34,4 +34,6 @@ public class Purchase extends EntityBase {
     @Transient private boolean receiptValidated;
     @com.fasterxml.jackson.annotation.JsonIgnore
     @Transient private boolean purchaseCreationValidated;
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @Transient private String persistedRelationshipFingerprint;
 }
