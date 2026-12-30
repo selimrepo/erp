@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import java.math.BigDecimal;
 
-@Entity @Table(name="erp_order_line_tax_component")
+@Entity @EntityListeners(OrderLineTaxComponentLifecycleListener.class) @Table(name="erp_order_line_tax_component")
 @Getter @Setter @NoArgsConstructor
 public class OrderLineTaxComponent extends EntityBase {
     @ManyToOne(fetch=FetchType.LAZY,optional=false) private OrderLine orderLine;
