@@ -4,7 +4,9 @@ import com.erplancers.erp.inventory.product.domain.Product;
 import com.erplancers.erp.inventory.stock.domain.ProductStockLocation;
 import com.erplancers.erp.inventory.stock.domain.ProductStockLocationLifecycleListener;
 import com.erplancers.erp.inventory.warehouse.domain.Store;
+import com.erplancers.erp.procurement.domain.Purchase;
 import com.erplancers.erp.procurement.domain.PurchaseDetail;
+import com.erplancers.erp.procurement.domain.Supplier;
 import com.erplancers.erp.procurement.domain.PurchaseDetailLifecycleListener;
 import com.erplancers.erp.sales.order.domain.Order;
 import com.erplancers.erp.sales.order.domain.OrderLifecycleListener;
@@ -56,7 +58,13 @@ class DomainLifecycleGuardTest {
 
     @Test
     void receivedQuantityCannotBeEditedOutsideGoodsReceipt() {
+        Supplier supplier = new Supplier();
+        Purchase purchase = new Purchase();
+        purchase.setSupplier(supplier);
         PurchaseDetail line = new PurchaseDetail();
+        line.setPurchase(purchase);
+        line.setSupplier(supplier);
+        line.setProduct(new Product());
         line.setQuantity(10L);
         line.setPrice(25L);
         line.setTaxAmount(0L);
