@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import java.math.BigDecimal;
 
-@Entity @Table(name="purchase_detail_tax_component")
+@Entity @EntityListeners(PurchaseDetailTaxComponentLifecycleListener.class) @Table(name="purchase_detail_tax_component")
 @Getter @Setter @NoArgsConstructor
 public class PurchaseDetailTaxComponent extends EntityBase {
     @ManyToOne(fetch=FetchType.LAZY,optional=false) private PurchaseDetail purchaseDetail;
