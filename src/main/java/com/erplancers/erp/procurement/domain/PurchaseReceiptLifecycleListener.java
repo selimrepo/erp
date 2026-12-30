@@ -17,6 +17,11 @@ public class PurchaseReceiptLifecycleListener {
     @jakarta.persistence.PostPersist
     public void clearAuthorization(PurchaseReceipt receipt) { receipt.setReceiptValidated(false); }
 
+    @PreUpdate
+    public void preventUpdate(PurchaseReceipt receipt) {
+        throw new IllegalStateException("Purchase receipts are immutable audit records; use a return or correction workflow");
+    }
+
     @jakarta.persistence.PreRemove
     public void preventDelete(PurchaseReceipt receipt) {
         throw new IllegalStateException("Purchase receipts are immutable audit records");
