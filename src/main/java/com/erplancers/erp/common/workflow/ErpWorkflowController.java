@@ -37,7 +37,7 @@ public class ErpWorkflowController {
     }
     @PostMapping("/sales/quotes/{id}/convert")
     public Map<String,Object> convertQuote(Authentication auth,@PathVariable Long id,@Valid @RequestBody ErpWorkflowRequests.QuoteConversion request) {
-        require(auth,"quote","WRITE"); require(auth,"order","WRITE"); require(auth,"product-stock-location","WRITE"); require(auth,"stock-movement","WRITE");
+        require(auth,"quote","WRITE"); require(auth,"order","WRITE"); require(auth,"product-stock-location","WRITE");
         if(request.createInvoice()) require(auth,"invoice","WRITE");
         return workflows.convertQuoteToOrder(id,request);
     }
@@ -76,7 +76,7 @@ public class ErpWorkflowController {
     @PostMapping("/procurement/purchases/{id}/receive")
     public Map<String,Object> receivePurchase(Authentication auth,@PathVariable Long id,@RequestParam Long storeId,
                                                @Valid @RequestBody ErpWorkflowRequests.ReceivePurchase request) {
-        require(auth,"purchase","WRITE"); require(auth,"product-stock-location","WRITE"); require(auth,"stock-item","WRITE"); require(auth,"stock-movement","WRITE");
+        require(auth,"purchase","WRITE"); require(auth,"product-stock-location","WRITE"); require(auth,"stock-item","WRITE");
         if(request.accountingPosting()!=null) requireLedgerPosting(auth);
         return workflows.receivePurchase(id,request,storeId);
     }
