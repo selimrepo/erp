@@ -11,9 +11,6 @@ public class PurchaseReceiptLifecycleListener {
         validate(receipt);
     }
 
-    @PreUpdate
-    public void validateUpdate(PurchaseReceipt receipt) { validate(receipt); }
-
     @jakarta.persistence.PostPersist
     public void clearAuthorization(PurchaseReceipt receipt) { receipt.setReceiptValidated(false); }
 
