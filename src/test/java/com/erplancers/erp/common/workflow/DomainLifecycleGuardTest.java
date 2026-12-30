@@ -81,4 +81,32 @@ class DomainLifecycleGuardTest {
         assertEquals(4L, line.getPersistedReceivedQuantity());
         assertFalse(line.isReceiptValidated());
     }
+    @Test
+    void purchaseCommercialTermsCannotChangeAfterCreationButReceiptQuantityCan() {
+        Supplier supplier = new Supplier();
+        Purchase purchase = new Purchase();
+        purchase.setSupplier(supplier);
+        PurchaseDetail line = new PurchaseDetail();
+        line.setPurchase(purchase);
+        line.setSupplier(supplier);
+        line.setProduct(new Product());
+        line.setQuantity(10L);
+        line.setPrice(25L);
+        line.setTaxAmount(0L);
+        line.setLineTotal(250L);
+        line.setReceivedQuantity(0L);
+        PurchaseDetailLifecycleListener listener = new PurchaseDetailLifecycleListener();
+        listener.capture(line);
+
+        line.setPrice(30L);
+        line.setLineTotal(300L);
+        assertThrows(IllegalStateException.class, () -> listener.validate(line));
+
+        line.setPrice(25L);
+        line.setLineTotal(250L);
+        line.setReceivedQuantity(4L);
+        line.setReceiptValidated(true);
+        assertDoesNotThrow(() -> listener.validate(line));
+    }
+
 }
