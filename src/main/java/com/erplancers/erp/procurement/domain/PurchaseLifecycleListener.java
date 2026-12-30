@@ -10,6 +10,7 @@ public class PurchaseLifecycleListener {
     @PostLoad @PostPersist
     public void capture(Purchase purchase) {
         purchase.setPersistedRelationshipFingerprint(relationshipFingerprint(purchase));
+        purchase.setPersistedWorkflowState(purchase.getStatus());
     }
 
     @PrePersist
@@ -37,6 +38,7 @@ public class PurchaseLifecycleListener {
     @PostUpdate
     public void clearAuthorization(Purchase purchase) {
         purchase.setPersistedRelationshipFingerprint(relationshipFingerprint(purchase));
+        purchase.setPersistedWorkflowState(purchase.getStatus());
         purchase.setReceiptValidated(false);
     }
 
