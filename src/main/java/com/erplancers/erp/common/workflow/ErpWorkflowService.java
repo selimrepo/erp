@@ -111,7 +111,7 @@ public class ErpWorkflowService {
             invoice.setInvoiceStatus(InvoiceStatus.CONFIRMED); invoice.setWorkflowKey("sales:"+request.idempotencyKey());
             invoice.setBillingContacts(Set.of(contact)); invoice.setShippingContacts(Set.of(contact));
             invoice.setCreationValidated(true);
-            em.persist(invoice); order.setInvoice(invoice);
+            em.persist(invoice); order.setInvoiceLinkValidated(true); order.setInvoice(invoice);
             if (request.accountingPosting() != null) { em.flush(); postInvoiceToLedger(invoice.getId(), request.accountingPosting()); }
         }
         em.flush();
