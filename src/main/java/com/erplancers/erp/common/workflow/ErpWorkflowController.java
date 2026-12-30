@@ -43,7 +43,7 @@ public class ErpWorkflowController {
     }
     @PostMapping("/sales/orders")
     public Map<String,Object> createSalesOrder(Authentication auth,@Valid @RequestBody ErpWorkflowRequests.SalesOrder request) {
-        require(auth,"order","WRITE"); require(auth,"product-stock-location","WRITE");
+        require(auth,"order","WRITE"); require(auth,"product-stock-location","WRITE"); require(auth,"stock-movement","WRITE");
         if(request.createInvoice()) require(auth,"invoice","WRITE");
         if(request.accountingPosting()!=null) requireLedgerPosting(auth);
         return workflows.createSalesOrder(request);
@@ -76,7 +76,7 @@ public class ErpWorkflowController {
     @PostMapping("/procurement/purchases/{id}/receive")
     public Map<String,Object> receivePurchase(Authentication auth,@PathVariable Long id,@RequestParam Long storeId,
                                                @Valid @RequestBody ErpWorkflowRequests.ReceivePurchase request) {
-        require(auth,"purchase","WRITE"); require(auth,"product-stock-location","WRITE"); require(auth,"stock-item","WRITE");
+        require(auth,"purchase","WRITE"); require(auth,"product-stock-location","WRITE"); require(auth,"stock-item","WRITE"); require(auth,"stock-movement","WRITE");
         if(request.accountingPosting()!=null) requireLedgerPosting(auth);
         return workflows.receivePurchase(id,request,storeId);
     }
