@@ -4,7 +4,9 @@ import com.erplancers.erp.inventory.product.domain.Product;
 import com.erplancers.erp.inventory.stock.domain.ProductStockLocation;
 import com.erplancers.erp.inventory.stock.domain.ProductStockLocationLifecycleListener;
 import com.erplancers.erp.inventory.warehouse.domain.Store;
+import com.erplancers.erp.procurement.domain.Purchase;
 import com.erplancers.erp.procurement.domain.PurchaseDetail;
+import com.erplancers.erp.procurement.domain.Supplier;
 import com.erplancers.erp.procurement.domain.PurchaseDetailLifecycleListener;
 import com.erplancers.erp.sales.order.domain.Order;
 import com.erplancers.erp.sales.order.domain.OrderLifecycleListener;
@@ -25,7 +27,8 @@ class DomainLifecycleGuardTest {
         assertThrows(IllegalStateException.class, () -> listener.validateInsert(order));
         order.setOrderCreationValidated(true);
         assertDoesNotThrow(() -> listener.validateInsert(order));
-        listener.clearCreationAuthorization(order);
+        listener.capture(order); // Simulate the @PostPersist callback that clears one-time creation authorization.
+        assertFalse(order.isOrderCreationValidated());
 
         order.setPersistedWorkflowState("PROCESSING");
         order.setOrderStatus(OrderStatus.SHIPPED);
@@ -56,7 +59,13 @@ class DomainLifecycleGuardTest {
 
     @Test
     void receivedQuantityCannotBeEditedOutsideGoodsReceipt() {
+        Supplier supplier = new Supplier();
+        Purchase purchase = new Purchase();
+        purchase.setSupplier(supplier);
         PurchaseDetail line = new PurchaseDetail();
+        line.setPurchase(purchase);
+        line.setSupplier(supplier);
+        line.setProduct(new Product());
         line.setQuantity(10L);
         line.setPrice(25L);
         line.setTaxAmount(0L);
@@ -73,4 +82,32 @@ class DomainLifecycleGuardTest {
         assertEquals(4L, line.getPersistedReceivedQuantity());
         assertFalse(line.isReceiptValidated());
     }
+    @Test
+    void purchaseCommercialTermsCannotChangeAfterCreationButReceiptQuantityCan() {
+        Supplier supplier = new Supplier();
+        Purchase purchase = new Purchase();
+        purchase.setSupplier(supplier);
+        PurchaseDetail line = new PurchaseDetail();
+        line.setPurchase(purchase);
+        line.setSupplier(supplier);
+        line.setProduct(new Product());
+        line.setQuantity(10L);
+        line.setPrice(25L);
+        line.setTaxAmount(0L);
+        line.setLineTotal(250L);
+        line.setReceivedQuantity(0L);
+        PurchaseDetailLifecycleListener listener = new PurchaseDetailLifecycleListener();
+        listener.capture(line);
+
+        line.setPrice(30L);
+        line.setLineTotal(300L);
+        assertThrows(IllegalStateException.class, () -> listener.validate(line));
+
+        line.setPrice(25L);
+        line.setLineTotal(250L);
+        line.setReceivedQuantity(4L);
+        line.setReceiptValidated(true);
+        assertDoesNotThrow(() -> listener.validate(line));
+    }
+
 }

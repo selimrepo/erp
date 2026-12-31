@@ -34,4 +34,14 @@ public class Purchase extends EntityBase {
     @Transient private boolean receiptValidated;
     @com.fasterxml.jackson.annotation.JsonIgnore
     @Transient private boolean purchaseCreationValidated;
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @Transient private String persistedRelationshipFingerprint;
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @Transient private String persistedWorkflowState;
+
+    public String getPersistedWorkflowState() { return persistedWorkflowState; }
+
+    public void setPersistedWorkflowState(String persistedWorkflowState) {
+        this.persistedWorkflowState = persistedWorkflowState;
+    }
 }

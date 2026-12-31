@@ -6,8 +6,11 @@ import com.erplancers.erp.tax.domain.TaxTreatment;
 import jakarta.persistence.PreUpdate;
 
 public class OrderLineLifecycleListener {
-    @PrePersist @PreUpdate
+    @PrePersist
     public void validate(OrderLine line) {
+        if (line.getOrder() == null || line.getProduct() == null
+                || line.getOrder().getOrderStatus() != OrderStatus.PROCESSING)
+            throw new IllegalStateException("Order lines require a processing order and a product");
         if (line.getQuantity() == null || line.getQuantity() <= 0 || line.getUnitPrice() == null || line.getUnitPrice() < 0)
             throw new IllegalStateException("Order line quantity must be positive and unit price non-negative");
         long entered = Math.multiplyExact(line.getQuantity(), line.getUnitPrice());
@@ -36,6 +39,11 @@ public class OrderLineLifecycleListener {
             if (componentTax != tax || componentWithholding != withholding || componentReverse != (line.getReverseChargeTaxAmount() == null ? 0L : line.getReverseChargeTaxAmount()))
                 throw new IllegalStateException("Document line tax component totals do not match the stored tax amounts");
         }
+    }
+
+    @jakarta.persistence.PreUpdate
+    public void preventUpdate(OrderLine line) {
+        throw new IllegalStateException("Sales order lines are immutable after creation; cancel the order instead");
     }
 
     @jakarta.persistence.PreRemove

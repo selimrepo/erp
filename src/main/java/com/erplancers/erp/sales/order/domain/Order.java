@@ -34,4 +34,8 @@ public class Order extends EntityBase {
     @Transient private boolean fulfillmentValidated;
     @com.fasterxml.jackson.annotation.JsonIgnore
     @Transient private boolean orderCreationValidated;
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @Transient private boolean invoiceLinkValidated;
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @Transient private String persistedRelationshipFingerprint;
 }
