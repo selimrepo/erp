@@ -12,6 +12,7 @@ public class PurchaseLifecycleListener {
     public void capture(Purchase purchase) {
         purchase.setPersistedRelationshipFingerprint(relationshipFingerprint(purchase));
         purchase.setPersistedWorkflowState(purchase.getStatus());
+        purchase.setPurchaseCreationValidated(false);
     }
 
     @PrePersist
@@ -21,9 +22,6 @@ public class PurchaseLifecycleListener {
                 || !purchase.getIdempotencyPayloadHash().matches("[0-9a-f]{64}"))
             throw new IllegalStateException("Purchases must start as DRAFT or ORDERED");
     }
-
-    @jakarta.persistence.PostPersist
-    public void clearCreationAuthorization(Purchase purchase) { purchase.setPurchaseCreationValidated(false); }
 
     @PreUpdate
     public void validateTransition(Purchase purchase) {
