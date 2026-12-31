@@ -11,6 +11,7 @@ public class OrderLifecycleListener {
     @PostLoad @PostPersist
     public void capture(Order order) {
         order.setPersistedRelationshipFingerprint(relationshipFingerprint(order));
+        order.setOrderCreationValidated(false);
     }
 
     @PrePersist
@@ -20,9 +21,6 @@ public class OrderLifecycleListener {
                 || !order.getIdempotencyPayloadHash().matches("[0-9a-f]{64}"))
             throw new IllegalStateException("Orders must enter the workflow in PROCESSING state");
     }
-
-    @jakarta.persistence.PostPersist
-    public void clearCreationAuthorization(Order order) { order.setOrderCreationValidated(false); }
 
     @PreUpdate
     public void validateTransition(Order order) {
