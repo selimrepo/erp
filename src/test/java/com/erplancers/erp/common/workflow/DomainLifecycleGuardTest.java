@@ -27,7 +27,8 @@ class DomainLifecycleGuardTest {
         assertThrows(IllegalStateException.class, () -> listener.validateInsert(order));
         order.setOrderCreationValidated(true);
         assertDoesNotThrow(() -> listener.validateInsert(order));
-        listener.clearCreationAuthorization(order);
+        listener.capture(order); // Simulate the @PostPersist callback that clears one-time creation authorization.
+        assertFalse(order.isOrderCreationValidated());
 
         order.setPersistedWorkflowState("PROCESSING");
         order.setOrderStatus(OrderStatus.SHIPPED);
